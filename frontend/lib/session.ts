@@ -1,7 +1,13 @@
 import { jwtVerify } from "jose";
 import type { NextResponse } from "next/server";
 
-export const ROLES = ["customer", "engineer", "contractor", "foreman", "admin"] as const;
+export const ROLES = [
+  "customer",
+  "engineer",
+  "contractor",
+  "foreman",
+  "admin",
+] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ACCESS_COOKIE = "ns_access";
@@ -10,14 +16,20 @@ export const API_URL = process.env.API_URL ?? "http://localhost:8000";
 
 export const roleHome = (role: Role) => `/dashboard/${role}`;
 
-export type Tokens = { access_token: string; refresh_token: string; user: { role: Role } };
+export type Tokens = {
+  access_token: string;
+  refresh_token: string;
+  user: { role: Role };
+};
 
 /** Verifies signature, expiry and token type. Returns null if anything is wrong. */
 export async function verifyAccess(token?: string) {
   if (!token) return null;
   try {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, secret, {
+      algorithms: ["HS256"],
+    });
     if (payload.type !== "access") return null;
     return { userId: Number(payload.sub), role: payload.role as Role };
   } catch {
@@ -40,7 +52,11 @@ function cookieOptions(maxAge: number) {
 export function setAuthCookies(res: NextResponse, t: Tokens) {
   const refreshDays = t.user.role === "foreman" ? 30 : 7;
   res.cookies.set(ACCESS_COOKIE, t.access_token, cookieOptions(60 * 60));
-  res.cookies.set(REFRESH_COOKIE, t.refresh_token, cookieOptions(60 * 60 * 24 * refreshDays));
+  res.cookies.set(
+    REFRESH_COOKIE,
+    t.refresh_token,
+    cookieOptions(60 * 60 * 24 * refreshDays),
+  );
 }
 
 export function clearAuthCookies(res: NextResponse) {
