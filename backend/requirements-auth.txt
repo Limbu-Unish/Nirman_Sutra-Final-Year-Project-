@@ -1,0 +1,14 @@
+# Add any missing lines to backend/requirements.txt
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+alembic
+pydantic[email]
+pydantic-settings
+PyJWT>=2.8
+bcrypt>=4.1
+python-multipart
+# tests
+pytest
+httpx
