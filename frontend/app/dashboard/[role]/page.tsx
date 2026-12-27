@@ -7,7 +7,6 @@ import { ROLES, type Role } from "@/lib/session";
 
 // Placeholder shared by all five roles. Replace each with the real dashboard later
 // (e.g. app/dashboard/customer/page.tsx takes priority over this [role] page).
-export const instant = false;
 export default async function Dashboard({
   params,
 }: {

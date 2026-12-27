@@ -4,7 +4,10 @@ import { FormEvent, useState } from "react";
 import { errorMessage } from "@/lib/errors";
 
 export type Worker = {
-  id: string; full_name: string; email: string; phone: string;
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
   worker: { trade_role: string; is_active: boolean } | null;
 };
 
@@ -43,26 +46,72 @@ export default function TeamManager({ workers }: { workers: Worker[] }) {
 
   return (
     <div className="space-y-8">
-      <form onSubmit={create} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
-        <h2 className="font-medium text-slate-800 sm:col-span-2">Add a site worker</h2>
-        <input name="full_name" required minLength={2} placeholder="Full name" className={input} />
-        <input name="trade_role" required placeholder="Trade (e.g. Mason, Foreman)" className={input} />
-        <input name="email" type="email" required placeholder="Login email" className={input} />
-        <input name="phone" required minLength={7} placeholder="Phone" className={input} />
-        <input name="password" type="password" required minLength={8} placeholder="Temporary password (min 8)"
-          autoComplete="new-password" className={`${input} sm:col-span-2`} />
-        {error && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{error}</p>}
+      <form
+        onSubmit={create}
+        className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2"
+      >
+        <h2 className="font-medium text-slate-800 sm:col-span-2">
+          Add a site worker
+        </h2>
+        <input
+          name="full_name"
+          required
+          minLength={2}
+          placeholder="Full name"
+          className={input}
+        />
+        <input
+          name="trade_role"
+          required
+          placeholder="Trade (e.g. Mason, Foreman)"
+          className={input}
+        />
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="Login email"
+          className={input}
+        />
+        <input
+          name="phone"
+          required
+          minLength={7}
+          placeholder="Phone"
+          className={input}
+        />
+        <input
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          placeholder="Temporary password (min 8)"
+          autoComplete="new-password"
+          className={`${input} sm:col-span-2`}
+        />
+        {error && (
+          <p role="alert" className="text-sm text-red-600 sm:col-span-2">
+            {error}
+          </p>
+        )}
         <button className="rounded-lg bg-[#0F2A47] px-4 py-2 text-sm font-medium text-white sm:col-span-2">
           Create worker account
         </button>
         <p className="text-xs text-slate-500 sm:col-span-2">
-          Share the email and temporary password with the worker. They can change it after logging in.
+          Share the email and temporary password with the worker. They can
+          change it after logging in.
         </p>
       </form>
 
       <table className="w-full text-left text-sm">
         <thead className="text-xs uppercase text-slate-500">
-          <tr><th className="py-2">Name</th><th>Trade</th><th>Email</th><th>Status</th><th /></tr>
+          <tr>
+            <th className="py-2">Name</th>
+            <th>Trade</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th />
+          </tr>
         </thead>
         <tbody>
           {workers.map((w) => (
@@ -72,14 +121,21 @@ export default function TeamManager({ workers }: { workers: Worker[] }) {
               <td>{w.email}</td>
               <td>{w.worker?.is_active ? "Active" : "Deactivated"}</td>
               <td className="text-right">
-                <button onClick={() => toggle(w)} className="text-[#0F2A47] underline">
+                <button
+                  onClick={() => toggle(w)}
+                  className="text-[#0F2A47] underline"
+                >
                   {w.worker?.is_active ? "Deactivate" : "Reactivate"}
                 </button>
               </td>
             </tr>
           ))}
           {workers.length === 0 && (
-            <tr><td colSpan={5} className="py-6 text-center text-slate-400">No site workers yet.</td></tr>
+            <tr>
+              <td colSpan={5} className="py-6 text-center text-slate-400">
+                No site workers yet.
+              </td>
+            </tr>
           )}
         </tbody>
       </table>
