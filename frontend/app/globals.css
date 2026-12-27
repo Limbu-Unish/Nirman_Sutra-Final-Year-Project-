@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* NirmanSutra brand tokens, taken from the project logo (teal + navy + orange accent). */
+@theme {
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d5f2ee;
+  --color-brand-200: #aae4dc;
+  --color-brand-400: #3cb9aa;
+  --color-brand-500: #0f9688;
+  --color-brand-600: #0c7d72;
+  --color-brand-700: #0b645c;
+
+  --color-ink-950: #0b1220;
+  --color-ink-900: #0f172a;
+  --color-ink-800: #1e293b;
+  --color-ink-600: #475569;
+  --color-ink-500: #64748b;
+  --color-ink-200: #e2e8f0;
+  --color-ink-100: #f1f5f9;
+  --color-ink-50: #f8fafc;
+
+  --color-accent-50: #fff4ed;
+  --color-accent-500: #ea580c;
+  --color-accent-600: #c2410c;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+body {
+  background: #fff;
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Blueprint grid behind the hero, CTA and auth brand panel. It lives in a pseudo-element
+   so it never fights with Tailwind gradient backgrounds on the same element. */
+.blueprint,
+.blueprint-dark {
+  position: relative;
+  isolation: isolate;
+}
+.blueprint::before,
+.blueprint-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: 32px 32px;
+}
+.blueprint::before {
+  background-image:
+    linear-gradient(to right, rgb(15 150 136 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 150 136 / 0.08) 1px, transparent 1px);
+}
+.blueprint-dark::before {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
