@@ -5,6 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import hmac
+
+import jwt
+
 from app.core.security import hash_password, verify_password
 from app.modules.auth.models import (
     AuditLog, ContractorProfile, EngineerProfile, Role, User, UserStatus, WorkerProfile,
@@ -124,4 +128,29 @@ def change_password(db: Session, user: User, current: str, new: str) -> None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Current password is incorrect")
     user.password_hash = hash_password(new)
     audit(db, user.id, "user", user.id, "password_changed")
+    db.commit()
+
+def build_reset_email(db: Session, email: str) -> tuple[str, str] | None:
+    """Return (email, token) if this email belongs to an account that may sign in, else None.
+    The caller must respond identically either way so emails cannot be probed."""
+    user = db.scalar(select(User).where(User.email == email.lower()))
+    if user is None or not account_usable(db, user):
+        return None
+    return user.email, create_reset_token(user.id, user.password_hash)
+
+
+def reset_password(db: Session, token: str, new_password: str) -> None:
+    invalid = HTTPException(status.HTTP_400_BAD_REQUEST, "This reset link is invalid or has expired")
+    try:
+        payload = decode_token(token, "reset")
+        user = db.get(User, uuid.UUID(payload["sub"]))
+    except (jwt.PyJWTError, ValueError, KeyError):
+        raise invalid
+    if user is None or not account_usable(db, user):
+        raise invalid
+    # Single use: the token only matches the password hash it was issued against.
+    if not hmac.compare_digest(payload.get("pwd", ""), password_fingerprint(user.password_hash)):
+        raise invalid
+    user.password_hash = hash_password(new_password)
+    audit(db, user.id, "user", user.id, "password_reset")
     db.commit()

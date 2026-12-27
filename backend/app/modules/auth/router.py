@@ -5,6 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import email as mailer
+from app.core.config import settings
 from app.core.security import create_access_token, create_refresh_token, decode_token
 from app.db.session import get_db
 from app.modules.auth import service
@@ -65,6 +67,19 @@ def change_password(data: ChangePasswordIn, user: User = Depends(get_current_use
                     db: Session = Depends(get_db)):
     service.change_password(db, user, data.current_password, data.new_password)
 
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(data: ForgotPasswordIn, background: BackgroundTasks, db: Session = Depends(get_db)):
+    found = service.build_reset_email(db, data.email)
+    if found:
+        email, token = found
+        link = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={token}"
+        background.add_task(mailer.send_password_reset_email, email, link)  # sent after the response
+    # Same answer whether or not the email exists, so this cannot be used to find registered emails.
+    return {"message": "If that email is registered, a reset link has been sent."}
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(data: ResetPasswordIn, db: Session = Depends(get_db)):
+    service.reset_password(db, data.token, data.new_password)
 
 # ---- Site workers (role "foreman"): a verified contractor creates and manages their own ----
 @router.post("/foremen", response_model=UserOut, status_code=status.HTTP_201_CREATED)

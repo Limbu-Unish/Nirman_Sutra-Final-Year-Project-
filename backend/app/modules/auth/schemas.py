@@ -69,6 +69,15 @@ class ChangePasswordIn(BaseModel):
 
     _pw = field_validator("new_password")(_check_password)
 
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(min_length=20, max_length=2000)
+    new_password: str = Field(min_length=8)
+
+    _pw = field_validator("new_password")(_check_password)
+
 
 class ForemanCreateIn(BaseModel):
     email: EmailStr
