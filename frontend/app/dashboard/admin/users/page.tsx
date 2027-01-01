@@ -1,5 +1,5 @@
-import Link from "next/link";
 import UserReviewTable, { type ReviewUser } from "@/components/user-review-table";
+import { PageHeader } from "@/components/dashboard/ui";
 import { serverApi } from "@/lib/server-session";
 
 export default async function AdminUsersPage() {
@@ -8,10 +8,9 @@ export default async function AdminUsersPage() {
   const rank = (u: ReviewUser) => ((u.role === "engineer" || u.role === "contractor") && !u.is_verified ? 0 : 1);
   const sorted = [...users].sort((a, b) => rank(a) - rank(b));
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-8">
-      <Link href="/dashboard/admin" className="text-sm text-slate-500 underline">← Dashboard</Link>
-      <h1 className="text-2xl font-semibold text-[#0F2A47]">Users and verification</h1>
+    <>
+      <PageHeader title="Users and verification" subtitle="Verify engineer and contractor credentials, and suspend or restore accounts. Every action is audit logged." />
       <UserReviewTable users={sorted} />
-    </main>
+    </>
   );
 }
