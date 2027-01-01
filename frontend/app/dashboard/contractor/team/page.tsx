@@ -1,15 +1,26 @@
-import Link from "next/link";
 import TeamManager, { type Worker } from "@/components/team-manager";
+import { PageHeader } from "@/components/dashboard/ui";
 import { serverApi } from "@/lib/server-session";
 
 export default async function TeamPage() {
   // proxy.ts already limits /dashboard/contractor/* to contractors
-  const workers = await serverApi<Worker[]>("/auth/foremen");
+  let workers: Worker[] = [];
+  let locked = false;
+  try {
+    workers = await serverApi<Worker[]>("/auth/foremen");
+  } catch {
+    locked = true; // 403 until an admin verifies the contractor
+  }
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-8">
-      <Link href="/dashboard/contractor" className="text-sm text-slate-500 underline">← Dashboard</Link>
-      <h1 className="text-2xl font-semibold text-[#0F2A47]">Site team</h1>
-      <TeamManager workers={workers} />
-    </main>
+    <>
+      <PageHeader title="Site Team" subtitle="Create and manage the field workers who log progress on your sites." />
+      {locked ? (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          Site team tools unlock once an administrator verifies your account.
+        </div>
+      ) : (
+        <TeamManager workers={workers} />
+      )}
+    </>
   );
 }

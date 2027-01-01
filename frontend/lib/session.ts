@@ -26,13 +26,27 @@ export type Tokens = {
 export async function verifyAccess(token?: string) {
   if (!token) return null;
   try {
+    if (!process.env.JWT_SECRET) {
+      console.error("verifyAccess error: JWT_SECRET is missing in env");
+      return null;
+    }
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const { payload } = await jwtVerify(token, secret, {
       algorithms: ["HS256"],
     });
-    if (payload.type !== "access") return null;
-    return { userId: Number(payload.sub), role: payload.role as Role };
-  } catch {
+    if (payload.type !== "access") {
+      console.error(
+        "verifyAccess error: unexpected payload.type =",
+        payload.type,
+      );
+      return null;
+    }
+    return {
+      userId: String(payload.sub),
+      role: payload.role as Role,
+    };
+  } catch (err) {
+    console.error("verifyAccess error:", err);
     return null;
   }
 }
